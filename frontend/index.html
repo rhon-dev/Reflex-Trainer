@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIMLAB — Reflex Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated particle background -->
+  <canvas id="particles"></canvas>
+
+  <!-- Top brand bar -->
+  <header class="brand-bar">
+    <div class="logo">
+      <span class="logo-mark"></span>
+      <span class="logo-text">AIM<span class="accent">LAB</span></span>
+      <span class="logo-sub">REFLEX TRAINER</span>
+    </div>
+    <nav class="top-nav">
+      <button class="nav-btn" data-view="game">Play</button>
+      <button class="nav-btn" data-view="leaderboard">Leaderboard</button>
+      <button class="nav-btn" data-view="how">How to Play</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- ======== GAME VIEW ======== -->
+    <section id="view-game" class="view active">
+      <!-- HUD -->
+      <div class="hud glass">
+        <div class="hud-item">
+          <span class="hud-label">Time</span>
+          <span class="hud-value" id="hud-time">30.0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Accuracy</span>
+          <span class="hud-value" id="hud-acc">100%</span>
+        </div>
+        <div class="hud-item combo-item">
+          <span class="hud-label">Combo</span>
+          <span class="hud-value combo-value" id="hud-combo">x1</span>
+        </div>
+      </div>
+
+      <!-- Arena -->
+      <div class="arena-wrap">
+        <div id="arena" class="arena glass">
+          <!-- Idle / overlay state -->
+          <div id="overlay" class="overlay">
+            <h1 class="title">
+              <span>AIM</span><span class="accent">LAB</span>
+            </h1>
+            <p class="subtitle">30 seconds. Click the targets. Don't miss.</p>
+            <button id="btn-start" class="btn-primary">
+              <span class="btn-glow"></span>
+              <span class="btn-label">▶ Start Game</span>
+            </button>
+            <div class="hints">
+              <div class="hint"><b>Inner ring</b> = headshot · +2</div>
+              <div class="hint"><b>Outer ring</b> = body · +1</div>
+              <div class="hint"><b>Combo</b> multiplier up to <b>x3</b></div>
+            </div>
+          </div>
+          <!-- targets get appended here by JS -->
+        </div>
+
+        <!-- Combo bar -->
+        <div class="combo-bar glass">
+          <div class="combo-fill" id="combo-fill"></div>
+          <span class="combo-label" id="combo-label">No combo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== LEADERBOARD VIEW ======== -->
+    <section id="view-leaderboard" class="view">
+      <div class="panel glass">
+        <h2 class="panel-title">Top 10 — Global Leaderboard</h2>
+        <div class="leaderboard-head">
+          <span>#</span><span>Player</span><span>Score</span><span>Acc</span><span>HPS</span>
+        </div>
+        <ol id="leaderboard" class="leaderboard"></ol>
+        <p id="leaderboard-empty" class="empty hidden">No scores yet. Be the first.</p>
+      </div>
+    </section>
+
+    <!-- ======== HOW TO PLAY VIEW ======== -->
+    <section id="view-how" class="view">
+      <div class="panel glass">
+        <h2 class="panel-title">How to Play</h2>
+        <ul class="how-list">
+          <li><b>Goal:</b> Land as many shots as you can in 30 seconds.</li>
+          <li><b>Targets:</b> Click them before they fade away.</li>
+          <li><b>Headshots:</b> Hitting the inner ring scores +2 instead of +1.</li>
+          <li><b>Combo:</b> Chain hits to reach <b>x2</b> and <b>x3</b> multipliers. A miss resets it.</li>
+          <li><b>Accuracy:</b> Hits ÷ targets spawned. Don't spam-click.</li>
+          <li><b>HPS:</b> Hits per second across the round.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======== END-OF-GAME MODAL ======== -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card glass">
+      <h2 class="modal-title">Round Complete</h2>
+      <div class="result-grid">
+        <div class="result"><span>Score</span><b id="r-score">0</b></div>
+        <div class="result"><span>Accuracy</span><b id="r-acc">0%</b></div>
+        <div class="result"><span>HPS</span><b id="r-hps">0.00</b></div>
+        <div class="result"><span>Best Combo</span><b id="r-combo">x1</b></div>
+      </div>
+
+      <form id="submit-form" class="submit-form">
+        <input
+          id="player-name"
+          type="text"
+          maxlength="16"
+          placeholder="Enter your callsign"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary small">
+          <span class="btn-glow"></span>
+          <span class="btn-label">Submit Score</span>
+        </button>
+      </form>
+
+      <div class="modal-actions">
+        <button id="btn-replay" class="btn-secondary">Play Again</button>
+        <button id="btn-close" class="btn-secondary ghost">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom crosshair (only visible while in arena) -->
+  <div id="crosshair" class="crosshair hidden">
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
